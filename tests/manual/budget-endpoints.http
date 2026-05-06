@@ -1,0 +1,107 @@
+### Budget Endpoints Manual Testing
+### Requirements: 4.1, 4.2, 4.3, 4.4, 4.5
+
+@baseUrl = http://localhost:3000
+@token = YOUR_JWT_TOKEN_HERE
+
+### 1. Create a category-specific budget
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoryId": "YOUR_CATEGORY_ID_HERE",
+  "amount": 500,
+  "period": "monthly"
+}
+
+### 2. Create an overall monthly budget (no categoryId)
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 3000,
+  "period": "monthly"
+}
+
+### 3. Get all budgets with spending data
+GET {{baseUrl}}/api/budgets
+Authorization: Bearer {{token}}
+
+### 4. Update a budget amount
+PUT {{baseUrl}}/api/budgets/YOUR_BUDGET_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 750
+}
+
+### 5. Test validation - missing amount
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoryId": "YOUR_CATEGORY_ID_HERE"
+}
+
+### 6. Test validation - negative amount
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoryId": "YOUR_CATEGORY_ID_HERE",
+  "amount": -100
+}
+
+### 7. Test validation - zero amount
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoryId": "YOUR_CATEGORY_ID_HERE",
+  "amount": 0
+}
+
+### 8. Test duplicate budget for same category
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoryId": "YOUR_CATEGORY_ID_HERE",
+  "amount": 600
+}
+
+### 9. Test invalid category ID
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoryId": "invalid-category-id",
+  "amount": 500
+}
+
+### 10. Test unauthorized access (no token)
+GET {{baseUrl}}/api/budgets
+
+### 11. Test update with invalid budget ID
+PUT {{baseUrl}}/api/budgets/invalid-budget-id
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 750
+}
+
+### 12. Test update with missing amount
+PUT {{baseUrl}}/api/budgets/YOUR_BUDGET_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}

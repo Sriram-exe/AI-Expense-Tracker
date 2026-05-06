@@ -1,0 +1,114 @@
+### Manual Test File for Authentication Endpoints
+### Use with REST Client extension in VS Code or similar tools
+
+### 1. Register a new user
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+### Expected Response: 201 Created
+### {
+###   "userId": "uuid",
+###   "token": "jwt-token"
+### }
+
+###
+
+### 2. Register with missing email (should fail)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "password": "Password123"
+}
+
+### Expected Response: 400 Bad Request
+### {
+###   "error": {
+###     "code": "MISSING_FIELDS",
+###     "message": "Email and password are required"
+###   }
+### }
+
+###
+
+### 3. Register with weak password (should fail)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "testuser2@example.com",
+  "password": "weak"
+}
+
+### Expected Response: 400 Bad Request
+### {
+###   "error": {
+###     "code": "VALIDATION_ERROR",
+###     "message": "Password must be at least 8 characters with at least one letter and one number"
+###   }
+### }
+
+###
+
+### 4. Login with valid credentials
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+### Expected Response: 200 OK
+### {
+###   "userId": "uuid",
+###   "token": "jwt-token"
+### }
+
+###
+
+### 5. Login with invalid credentials (should fail)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "WrongPassword"
+}
+
+### Expected Response: 401 Unauthorized
+### {
+###   "error": {
+###     "code": "INVALID_CREDENTIALS",
+###     "message": "Invalid email or password"
+###   }
+### }
+
+###
+
+### 6. Logout (replace YOUR_TOKEN with actual token from login)
+POST http://localhost:3000/api/auth/logout
+Authorization: Bearer YOUR_TOKEN
+
+### Expected Response: 200 OK
+### {
+###   "success": true
+### }
+
+###
+
+### 7. Logout without token (should fail)
+POST http://localhost:3000/api/auth/logout
+
+### Expected Response: 401 Unauthorized
+### {
+###   "error": {
+###     "code": "MISSING_TOKEN",
+###     "message": "Authentication required"
+###   }
+### }

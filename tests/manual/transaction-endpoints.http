@@ -1,0 +1,312 @@
+### Manual Test File for Transaction Endpoints
+### Use with REST Client extension in VS Code or similar tools
+### Prerequisites: 
+### 1. Start the server: npm run dev
+### 2. Register a user and get a token from auth-endpoints.http
+### 3. Replace YOUR_TOKEN with the actual JWT token
+### 4. Replace CATEGORY_ID with an actual category ID from your database
+
+@baseUrl = http://localhost:3000
+@token = YOUR_TOKEN
+@categoryId = CATEGORY_ID
+
+### 1. Create a new transaction
+POST {{baseUrl}}/api/transactions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 50.00,
+  "categoryId": "{{categoryId}}",
+  "date": "2024-01-15",
+  "description": "Grocery shopping at Whole Foods"
+}
+
+### Expected Response: 201 Created
+### {
+###   "transaction": {
+###     "id": "uuid",
+###     "userId": "uuid",
+###     "categoryId": "uuid",
+###     "amount": 50.00,
+###     "date": "2024-01-15T00:00:00.000Z",
+###     "description": "Grocery shopping at Whole Foods",
+###     "createdAt": "timestamp",
+###     "updatedAt": "timestamp"
+###   }
+### }
+
+###
+
+### 2. Create a transaction without description
+POST {{baseUrl}}/api/transactions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 25.50,
+  "categoryId": "{{categoryId}}",
+  "date": "2024-01-16"
+}
+
+### Expected Response: 201 Created
+
+###
+
+### 3. Create transaction with missing amount (should fail)
+POST {{baseUrl}}/api/transactions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "categoryId": "{{categoryId}}",
+  "date": "2024-01-15"
+}
+
+### Expected Response: 400 Bad Request
+### {
+###   "error": {
+###     "code": "MISSING_FIELDS",
+###     "message": "Amount and category are required"
+###   }
+### }
+
+###
+
+### 4. Create transaction with invalid amount (should fail)
+POST {{baseUrl}}/api/transactions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": -10,
+  "categoryId": "{{categoryId}}",
+  "date": "2024-01-15"
+}
+
+### Expected Response: 400 Bad Request
+### {
+###   "error": {
+###     "code": "VALIDATION_ERROR",
+###     "message": "Amount must be a positive number"
+###   }
+### }
+
+###
+
+### 5. Create transaction with invalid date format (should fail)
+POST {{baseUrl}}/api/transactions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 50.00,
+  "categoryId": "{{categoryId}}",
+  "date": "15/01/2024"
+}
+
+### Expected Response: 400 Bad Request
+### {
+###   "error": {
+###     "code": "VALIDATION_ERROR",
+###     "message": "Invalid date format. Use YYYY-MM-DD"
+###   }
+### }
+
+###
+
+### 6. Get all transactions
+GET {{baseUrl}}/api/transactions
+Authorization: Bearer {{token}}
+
+### Expected Response: 200 OK
+### {
+###   "transactions": [
+###     { transaction object },
+###     { transaction object }
+###   ]
+### }
+
+###
+
+### 7. Get transactions with date range filter
+GET {{baseUrl}}/api/transactions?startDate=2024-01-01&endDate=2024-01-31
+Authorization: Bearer {{token}}
+
+### Expected Response: 200 OK with filtered transactions
+
+###
+
+### 8. Get transactions with category filter
+GET {{baseUrl}}/api/transactions?categoryId={{categoryId}}
+Authorization: Bearer {{token}}
+
+### Expected Response: 200 OK with filtered transactions
+
+###
+
+### 9. Get transactions with search filter
+GET {{baseUrl}}/api/transactions?search=grocery
+Authorization: Bearer {{token}}
+
+### Expected Response: 200 OK with filtered transactions
+
+###
+
+### 10. Get transactions with multiple filters
+GET {{baseUrl}}/api/transactions?startDate=2024-01-01&endDate=2024-01-31&categoryId={{categoryId}}&search=grocery
+Authorization: Bearer {{token}}
+
+### Expected Response: 200 OK with filtered transactions
+
+###
+
+### 11. Update a transaction (replace TRANSACTION_ID with actual ID)
+@transactionId = TRANSACTION_ID
+
+PUT {{baseUrl}}/api/transactions/{{transactionId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 75.00,
+  "description": "Updated: Grocery shopping at Trader Joe's"
+}
+
+### Expected Response: 200 OK
+### {
+###   "transaction": {
+###     "id": "uuid",
+###     "amount": 75.00,
+###     "description": "Updated: Grocery shopping at Trader Joe's",
+###     ...
+###   }
+### }
+
+###
+
+### 12. Update transaction with invalid amount (should fail)
+PUT {{baseUrl}}/api/transactions/{{transactionId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": -50
+}
+
+### Expected Response: 400 Bad Request
+
+###
+
+### 13. Update non-existent transaction (should fail)
+PUT {{baseUrl}}/api/transactions/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 75.00
+}
+
+### Expected Response: 404 Not Found
+### {
+###   "error": {
+###     "code": "TRANSACTION_NOT_FOUND",
+###     "message": "Transaction not found"
+###   }
+### }
+
+###
+
+### 14. Delete a transaction (replace TRANSACTION_ID with actual ID)
+DELETE {{baseUrl}}/api/transactions/{{transactionId}}
+Authorization: Bearer {{token}}
+
+### Expected Response: 200 OK
+### {
+###   "success": true
+### }
+
+###
+
+### 15. Delete non-existent transaction (should fail)
+DELETE {{baseUrl}}/api/transactions/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+
+### Expected Response: 404 Not Found
+
+###
+
+### 16. Export transactions as CSV
+GET {{baseUrl}}/api/transactions/export?format=csv
+Authorization: Bearer {{token}}
+
+### Expected Response: 200 OK with CSV file download
+### Content-Type: text/csv
+### Content-Disposition: attachment; filename="transactions-YYYY-MM-DD.csv"
+
+###
+
+### 17. Export transactions as JSON
+GET {{baseUrl}}/api/transactions/export?format=json
+Authorization: Bearer {{token}}
+
+### Expected Response: 200 OK with JSON file download
+### Content-Type: application/json
+### Content-Disposition: attachment; filename="transactions-YYYY-MM-DD.json"
+
+###
+
+### 18. Export transactions with date range
+GET {{baseUrl}}/api/transactions/export?format=csv&startDate=2024-01-01&endDate=2024-01-31
+Authorization: Bearer {{token}}
+
+### Expected Response: 200 OK with filtered CSV export
+
+###
+
+### 19. Export without format (should fail)
+GET {{baseUrl}}/api/transactions/export
+Authorization: Bearer {{token}}
+
+### Expected Response: 400 Bad Request
+### {
+###   "error": {
+###     "code": "INVALID_FORMAT",
+###     "message": "Format must be either \"csv\" or \"json\""
+###   }
+### }
+
+###
+
+### 20. Export with invalid format (should fail)
+GET {{baseUrl}}/api/transactions/export?format=xml
+Authorization: Bearer {{token}}
+
+### Expected Response: 400 Bad Request
+
+###
+
+### 21. Create transaction without authentication (should fail)
+POST {{baseUrl}}/api/transactions
+Content-Type: application/json
+
+{
+  "amount": 50.00,
+  "categoryId": "{{categoryId}}",
+  "date": "2024-01-15"
+}
+
+### Expected Response: 401 Unauthorized
+### {
+###   "error": {
+###     "code": "MISSING_TOKEN",
+###     "message": "Authentication required"
+###   }
+### }
+
+###
+
+### 22. Get transactions without authentication (should fail)
+GET {{baseUrl}}/api/transactions
+
+### Expected Response: 401 Unauthorized

@@ -1,0 +1,125 @@
+### Manual Testing for Savings Goal Endpoints
+### Requirements: 5.1, 5.2, 5.3, 5.4, 5.5
+
+### Variables
+@baseUrl = http://localhost:3000
+@token = YOUR_JWT_TOKEN_HERE
+
+### 1. Create a savings goal
+POST {{baseUrl}}/api/savings-goals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Emergency Fund",
+  "targetAmount": 10000,
+  "deadline": "2025-12-31"
+}
+
+### 2. Create another savings goal
+POST {{baseUrl}}/api/savings-goals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Vacation to Hawaii",
+  "targetAmount": 5000,
+  "deadline": "2025-06-30"
+}
+
+### 3. Get all savings goals with progress
+GET {{baseUrl}}/api/savings-goals
+Authorization: Bearer {{token}}
+
+### 4. Update user's monthly income
+PUT {{baseUrl}}/api/users/income
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monthlyIncome": 5000
+}
+
+### 5. Get savings goals again to see updated progress
+GET {{baseUrl}}/api/savings-goals
+Authorization: Bearer {{token}}
+
+### 6. Update income to a different value
+PUT {{baseUrl}}/api/users/income
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monthlyIncome": 6000
+}
+
+### 7. Verify progress recalculation
+GET {{baseUrl}}/api/savings-goals
+Authorization: Bearer {{token}}
+
+### Error Cases
+
+### 8. Try to create goal without name
+POST {{baseUrl}}/api/savings-goals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "targetAmount": 10000,
+  "deadline": "2025-12-31"
+}
+
+### 9. Try to create goal with negative target amount
+POST {{baseUrl}}/api/savings-goals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Invalid Goal",
+  "targetAmount": -1000,
+  "deadline": "2025-12-31"
+}
+
+### 10. Try to create goal with past deadline
+POST {{baseUrl}}/api/savings-goals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Past Goal",
+  "targetAmount": 5000,
+  "deadline": "2020-01-01"
+}
+
+### 11. Try to create goal with invalid date format
+POST {{baseUrl}}/api/savings-goals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Invalid Date",
+  "targetAmount": 5000,
+  "deadline": "12/31/2025"
+}
+
+### 12. Try to update income with negative value
+PUT {{baseUrl}}/api/users/income
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monthlyIncome": -1000
+}
+
+### 13. Try to access without authentication
+GET {{baseUrl}}/api/savings-goals
+
+### 14. Try to create goal without authentication
+POST {{baseUrl}}/api/savings-goals
+Content-Type: application/json
+
+{
+  "name": "Unauthorized Goal",
+  "targetAmount": 5000,
+  "deadline": "2025-12-31"
+}

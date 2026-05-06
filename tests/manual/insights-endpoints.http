@@ -1,0 +1,94 @@
+### AI Expense Tracker - Insights Endpoints Manual Tests
+### Base URL
+@baseUrl = http://localhost:3000
+@token = YOUR_JWT_TOKEN_HERE
+
+### 1. Get AI Insights (requires authentication)
+# This endpoint returns AI-generated insights, alerts, and suggestions
+# Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 7.1, 7.2, 7.3, 7.4, 7.5
+GET {{baseUrl}}/api/insights
+Authorization: Bearer {{token}}
+
+### Expected Response (200 OK):
+# {
+#   "insights": [
+#     {
+#       "id": "alert-1",
+#       "type": "alert",
+#       "priority": "high",
+#       "title": "Budget Exceeded",
+#       "message": "You have exceeded your Food budget. Spent: 550.00 of 500.00 (110.0%)",
+#       "categoryId": "cat-food-123",
+#       "generatedAt": "2024-01-15T10:30:00.000Z"
+#     },
+#     {
+#       "id": "alert-2",
+#       "type": "alert",
+#       "priority": "medium",
+#       "title": "Budget Warning",
+#       "message": "You are approaching your Shopping budget limit. Spent: 450.00 of 500.00 (90.0%)",
+#       "categoryId": "cat-shopping-456",
+#       "generatedAt": "2024-01-15T10:30:00.000Z"
+#     },
+#     {
+#       "id": "suggestion-1",
+#       "type": "suggestion",
+#       "priority": "medium",
+#       "title": "Behind on Savings Goal",
+#       "message": "You need to save an additional 200.00 per month to reach your \"Vacation\" goal",
+#       "generatedAt": "2024-01-15T10:30:00.000Z"
+#     },
+#     {
+#       "id": "pattern-1",
+#       "type": "pattern",
+#       "priority": "medium",
+#       "title": "Spending Increase Detected",
+#       "message": "Your spending has increased by 15.5% this month compared to last month",
+#       "generatedAt": "2024-01-15T10:30:00.000Z"
+#     }
+#   ],
+#   "alerts": [
+#     // All insights with type: "alert"
+#   ],
+#   "suggestions": [
+#     // All insights with type: "suggestion"
+#   ],
+#   "patterns": [
+#     // All insights with type: "pattern"
+#   ]
+# }
+
+### 2. Get Insights - No Authentication (should fail)
+GET {{baseUrl}}/api/insights
+
+### Expected Response (401 Unauthorized):
+# {
+#   "error": {
+#     "code": "UNAUTHORIZED",
+#     "message": "Authentication required"
+#   }
+# }
+
+### 3. Get Insights - Insufficient Data (less than 7 days)
+# When user has less than 7 days of transaction data
+GET {{baseUrl}}/api/insights
+Authorization: Bearer {{token}}
+
+### Expected Response (200 OK with empty arrays):
+# {
+#   "insights": [],
+#   "alerts": [],
+#   "suggestions": [],
+#   "patterns": []
+# }
+
+### Notes:
+# - The insights endpoint requires authentication
+# - Insights are only generated when user has at least 7 days of transaction data
+# - Insights are prioritized: budget alerts (high), budget warnings (medium), savings recommendations, patterns
+# - The response includes both a combined "insights" array and separate arrays by type
+# - Overspending alerts are generated when spending exceeds historical average by 20%+
+# - Budget warnings are generated at 90% threshold, alerts at 100%+
+# - Spending increase notifications are generated when month-over-month increase is 10%+
+# - Savings recommendations are generated when user is behind on savings goals
+# - Consecutive overspending suggestions are generated after 2+ months of budget overruns

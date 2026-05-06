@@ -1,0 +1,138 @@
+### Manual Test File for Category Endpoints
+### Use with REST Client extension in VS Code or similar tools
+### Prerequisites: 
+### 1. Server running on http://localhost:3000
+### 2. Valid authentication token (get from auth-endpoints.http)
+
+### 1. Get all categories (replace YOUR_TOKEN with actual token)
+GET http://localhost:3000/api/categories
+Authorization: Bearer YOUR_TOKEN
+
+### Expected Response: 200 OK
+### {
+###   "categories": [
+###     {
+###       "id": "uuid",
+###       "userId": null,
+###       "name": "Food",
+###       "isDefault": true,
+###       "createdAt": "2024-01-15T10:00:00.000Z"
+###     },
+###     {
+###       "id": "uuid",
+###       "userId": "user-uuid",
+###       "name": "Custom Category",
+###       "isDefault": false,
+###       "createdAt": "2024-01-15T10:00:00.000Z"
+###     }
+###   ]
+### }
+
+###
+
+### 2. Get categories without token (should fail)
+GET http://localhost:3000/api/categories
+
+### Expected Response: 401 Unauthorized
+### {
+###   "error": {
+###     "code": "MISSING_TOKEN",
+###     "message": "Authentication required"
+###   }
+### }
+
+###
+
+### 3. Create a new category (replace YOUR_TOKEN with actual token)
+POST http://localhost:3000/api/categories
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "name": "Entertainment"
+}
+
+### Expected Response: 201 Created
+### {
+###   "category": {
+###     "id": "uuid",
+###     "userId": "user-uuid",
+###     "name": "Entertainment",
+###     "isDefault": false,
+###     "createdAt": "2024-01-15T10:00:00.000Z"
+###   }
+### }
+
+###
+
+### 4. Create category with missing name (should fail)
+POST http://localhost:3000/api/categories
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+}
+
+### Expected Response: 400 Bad Request
+### {
+###   "error": {
+###     "code": "MISSING_FIELDS",
+###     "message": "Category name is required"
+###   }
+### }
+
+###
+
+### 5. Create category with empty name (should fail)
+POST http://localhost:3000/api/categories
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
+### Expected Response: 400 Bad Request
+### {
+###   "error": {
+###     "code": "MISSING_FIELDS",
+###     "message": "Category name is required"
+###   }
+### }
+
+###
+
+### 6. Create duplicate category (should fail)
+POST http://localhost:3000/api/categories
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "name": "Food"
+}
+
+### Expected Response: 409 Conflict
+### {
+###   "error": {
+###     "code": "DUPLICATE_CATEGORY",
+###     "message": "Category name already exists"
+###   }
+### }
+
+###
+
+### 7. Create category without token (should fail)
+POST http://localhost:3000/api/categories
+Content-Type: application/json
+
+{
+  "name": "New Category"
+}
+
+### Expected Response: 401 Unauthorized
+### {
+###   "error": {
+###     "code": "MISSING_TOKEN",
+###     "message": "Authentication required"
+###   }
+### }
