@@ -1,6 +1,6 @@
 # AI Expense Tracker
 
-A full-stack personal finance app with AI-powered insights, budget tracking, savings goals, and spending analytics — built with React, Node.js, and PostgreSQL.
+A full-stack personal finance app with AI-powered insights with gemini API key, budget tracking, savings goals, and spending analytics — built with React, Node.js, and PostgreSQL.
 
 ## Tech Stack
 
